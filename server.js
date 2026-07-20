@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
@@ -9,6 +10,7 @@ const { body, validationResult } = require('express-validator');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { sendMail } = require('./mail');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -93,7 +95,8 @@ function ensureDataFile() {
     const initialData = {
       users: [],
       progress: [],
-      quizResults: []
+      quizResults: [],
+      courses: []
     };
     fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
     fs.writeFileSync(DATA_FILE, JSON.stringify(initialData, null, 2));
@@ -169,12 +172,12 @@ app.get('/api/health', (req, res) => {
 });
 
 app.post('/api/auth/register', authLimiter, [
-  body('firstName').trim().isLength({ min: 2 }),
-  body('lastName').trim().isLength({ min: 2 }),
+  body('firstName').trim().isLength({ min: 1 }),
+  body('lastName').trim().isLength({ min: 1 }),
   body('email').isEmail(),
   body('password').isLength({ min: 8 }),
   body('confirmPassword').custom((value, { req }) => value === req.body.password)
-], (req, res) => {
+], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -188,6 +191,7 @@ app.post('/api/auth/register', authLimiter, [
   }
 
   const hash = bcrypt.hashSync(password, 12);
+  const verificationToken = crypto.randomBytes(20).toString('hex');
   const user = {
     id: `user_${Date.now()}`,
     firstName,
@@ -195,11 +199,19 @@ app.post('/api/auth/register', authLimiter, [
     email: email.toLowerCase(),
     passwordHash: hash,
     role: 'student',
+    isVerified: process.env.NODE_ENV !== 'production',
+    verificationToken,
     createdAt: new Date().toISOString()
   };
 
   data.users.push(user);
   writeData(data);
+
+  await sendMail({
+    to: user.email,
+    subject: 'Verify your Pelican Kids Code account',
+    html: `<p>Hi ${user.firstName},</p><p>Verify your account by visiting <a href="http://localhost:3000/api/auth/verify/${verificationToken}">this link</a>.</p>`
+  });
 
   const accessToken = createToken({ id: user.id, email: user.email, role: user.role }, '15m');
   const refreshToken = createToken({ id: user.id }, '7d');
@@ -209,6 +221,19 @@ app.post('/api/auth/register', authLimiter, [
     message: 'Account created successfully',
     user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role }
   });
+});
+
+app.get('/api/auth/verify/:token', (req, res) => {
+  const data = readData();
+  const user = data.users.find((entry) => entry.verificationToken === req.params.token);
+  if (!user) {
+    return res.status(400).send('Invalid verification token');
+  }
+
+  user.isVerified = true;
+  user.verificationToken = undefined;
+  writeData(data);
+  res.send('Email verified successfully. You can now sign in.');
 });
 
 app.post('/api/auth/login', authLimiter, [
@@ -228,6 +253,10 @@ app.post('/api/auth/login', authLimiter, [
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
+  if (!user.isVerified && process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Please verify your email first' });
+  }
+
   const accessToken = createToken({ id: user.id, email: user.email, role: user.role }, '15m');
   const refreshToken = createToken({ id: user.id }, '7d');
   setAuthCookies(res, accessToken, refreshToken);
@@ -241,6 +270,41 @@ app.post('/api/auth/login', authLimiter, [
 app.post('/api/auth/logout', (req, res) => {
   clearAuthCookies(res);
   res.json({ message: 'Signed out successfully' });
+});
+
+app.post('/api/auth/forgot-password', authLimiter, [body('email').isEmail()], async (req, res) => {
+  const data = readData();
+  const user = data.users.find((entry) => entry.email.toLowerCase() === req.body.email.toLowerCase());
+  if (!user) {
+    return res.json({ message: 'If an account exists, a reset link has been sent.' });
+  }
+
+  const resetToken = crypto.randomBytes(20).toString('hex');
+  user.resetToken = resetToken;
+  user.resetTokenExpiresAt = Date.now() + 3600000;
+  writeData(data);
+
+  await sendMail({
+    to: user.email,
+    subject: 'Reset your Pelican Kids Code password',
+    html: `<p>Hi ${user.firstName},</p><p>Reset your password <a href="http://localhost:3000/reset-password?token=${resetToken}">here</a>.</p>`
+  });
+
+  res.json({ message: 'If an account exists, a reset link has been sent.' });
+});
+
+app.post('/api/auth/reset-password', [body('token').notEmpty(), body('password').isLength({ min: 8 })], (req, res) => {
+  const data = readData();
+  const user = data.users.find((entry) => entry.resetToken === req.body.token && entry.resetTokenExpiresAt > Date.now());
+  if (!user) {
+    return res.status(400).json({ error: 'Invalid or expired reset token' });
+  }
+
+  user.passwordHash = bcrypt.hashSync(req.body.password, 12);
+  user.resetToken = undefined;
+  user.resetTokenExpiresAt = undefined;
+  writeData(data);
+  res.json({ message: 'Password reset successfully' });
 });
 
 app.post('/api/auth/refresh', (req, res) => {
@@ -352,6 +416,18 @@ app.get('/api/dashboard', authenticate, (req, res) => {
   });
 });
 
+app.post('/api/admin/courses', authenticate, (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+
+  const data = readData();
+  const course = { ...req.body, createdAt: new Date().toISOString() };
+  data.courses.push(course);
+  writeData(data);
+  res.status(201).json({ course });
+});
+
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'register.html')));
@@ -359,6 +435,12 @@ app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'dashboard
 app.get('/courses', (req, res) => res.sendFile(path.join(__dirname, 'courses.html')));
 app.get('/lesson', (req, res) => res.sendFile(path.join(__dirname, 'lesson.html')));
 app.get('/quiz', (req, res) => res.sendFile(path.join(__dirname, 'quiz.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.get('/teacher', (req, res) => res.sendFile(path.join(__dirname, 'teacher.html')));
+app.get('/parent', (req, res) => res.sendFile(path.join(__dirname, 'parent.html')));
+app.get('/leaderboard', (req, res) => res.sendFile(path.join(__dirname, 'leaderboard.html')));
+app.get('/student-journey', (req, res) => res.sendFile(path.join(__dirname, 'student-journey.html')));
+app.get('/reset-password', (req, res) => res.sendFile(path.join(__dirname, 'reset-password.html')));
 
 app.listen(PORT, () => {
   console.log(`Pelican Kids Code listening on http://localhost:${PORT}`);

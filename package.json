@@ -5,8 +5,8 @@
   "description": "Secure multi-page learning platform for kids",
   "main": "server.js",
   "scripts": {
-    "start": "node server-upgraded.js",
-    "dev": "node server-upgraded.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
