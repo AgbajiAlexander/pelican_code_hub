@@ -442,7 +442,7 @@ app.get('/leaderboard', (req, res) => res.sendFile(path.join(__dirname, 'leaderb
 app.get('/student-journey', (req, res) => res.sendFile(path.join(__dirname, 'student-journey.html')));
 app.get('/reset-password', (req, res) => res.sendFile(path.join(__dirname, 'reset-password.html')));
 
-if (!process.env.VERCEL) {
+if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Pelican Kids Code listening on http://localhost:${PORT}`);
   });
