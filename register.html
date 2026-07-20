@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Pelican Kids Code</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="auth-shell">
+      <form id="register-form" class="auth-card">
+        <h1>Create your account</h1>
+        <p>Start your coding journey today.</p>
+        <div class="form-grid">
+          <input type="text" id="firstName" placeholder="First name" required />
+          <input type="text" id="lastName" placeholder="Last name" required />
+          <input type="email" id="email" placeholder="Email" required />
+          <input type="password" id="password" placeholder="Password" required />
+          <input type="password" id="confirmPassword" placeholder="Confirm password" required />
+        </div>
+        <button class="btn btn-primary full-width" type="submit">Create account</button>
+        <p class="form-message" id="form-message"></p>
+        <p class="muted">Already have an account? <a href="/login">Log in</a></p>
+      </form>
+    </main>
+    <script src="register.js"></script>
+  </body>
+</html>

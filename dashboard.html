@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Pelican Kids Code</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">🐧 Pelican Kids Code</a>
+      <nav class="nav-links">
+        <a href="/courses">Courses</a>
+        <a href="/dashboard">Dashboard</a>
+        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <section class="section dashboard-grid">
+        <div class="hero-card">
+          <p class="eyebrow">Student dashboard</p>
+          <h2 id="welcome-heading">Loading...</h2>
+          <p id="dashboard-summary">Please wait while your progress loads.</p>
+        </div>
+        <div class="hero-card">
+          <h3>Progress snapshot</h3>
+          <div id="dashboard-stats"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

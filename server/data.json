@@ -1,0 +1,15 @@
+{
+  "users": [
+    {
+      "id": "user_1784543435878",
+      "firstName": "Ava",
+      "lastName": "Ng",
+      "email": "ava@example.com",
+      "passwordHash": "$2a$12$BV1lVGy9R2ElckkiDY7OROCJLryLDEqw01fAqicTRIy4wITpPuao2",
+      "role": "student",
+      "createdAt": "2026-07-20T10:30:35.878Z"
+    }
+  ],
+  "progress": [],
+  "quizResults": []
+}

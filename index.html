@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pelican Kids Code</title>
+    <meta
+      name="description"
+      content="A playful coding platform for kids that turns learning into adventure."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#">🐧 Pelican Kids Code</a>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        ☰
+      </button>
+      <nav class="nav-links">
+        <a href="#courses">Courses</a>
+        <a href="#about">About</a>
+        <a href="#testimonials">Stories</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="btn btn-secondary" href="#" id="open-auth">Login / Register</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Learn to code with joy</p>
+          <h1>Turn curious kids into creative builders.</h1>
+          <p class="hero-text">
+            Pelican Kids Code helps children learn HTML, CSS, JavaScript, and more through
+            animated lessons, mini-projects, and badges that make progress feel exciting.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#courses">Explore Courses</a>
+            <a class="btn btn-ghost" href="#about">Why Parents Love It</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <strong>10k+</strong>
+              <span>young learners</span>
+            </div>
+            <div>
+              <strong>96%</strong>
+              <span>lesson completion</span>
+            </div>
+            <div>
+              <strong>4.9/5</strong>
+              <span>parent rating</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <span>Today’s mission</span>
+            <span>80% done</span>
+          </div>
+          <div class="dashboard-preview">
+            <div class="preview-pill">Continue HTML Hero</div>
+            <div class="xp-bar">
+              <div class="xp-fill"></div>
+            </div>
+            <div class="preview-stats">
+              <div>
+                <strong>7</strong>
+                <span>Days streak</span>
+              </div>
+              <div>
+                <strong>340</strong>
+                <span>XP</span>
+              </div>
+              <div>
+                <strong>3</strong>
+                <span>Badges</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="courses">
+        <div class="section-heading">
+          <p class="eyebrow">Featured learning paths</p>
+          <h2>Choose a journey that matches your child’s curiosity.</h2>
+        </div>
+        <div class="course-grid" id="course-grid"></div>
+      </section>
+
+      <section class="section about-grid" id="about">
+        <div class="about-copy">
+          <p class="eyebrow">Why choose us</p>
+          <h2>Built for kids, guided by parents, loved by teachers.</h2>
+          <p>
+            Lessons are short, visual, and hands-on. Children can learn by creating real
+            mini-projects while parents and schools stay in the loop with progress updates.
+          </p>
+        </div>
+        <div class="feature-list">
+          <article>
+            <h3>🎮 Interactive lessons</h3>
+            <p>Playful exercises keep focus high and make coding feel like a game.</p>
+          </article>
+          <article>
+            <h3>🧠 Skill-building</h3>
+            <p>Every lesson reinforces logic, creativity, and confidence.</p>
+          </article>
+          <article>
+            <h3>🏅 Motivation</h3>
+            <p>XP points, badges, and certificates turn practice into celebration.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="testimonials">
+        <div class="section-heading">
+          <p class="eyebrow">Success stories</p>
+          <h2>Families and schools are seeing real excitement.</h2>
+        </div>
+        <div class="testimonial-grid" id="testimonial-grid"></div>
+      </section>
+
+      <section class="section cta-panel" id="contact">
+        <h2>Ready to start the next coding adventure?</h2>
+        <p>Join the community today and bring creative learning to your child’s screen.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" id="open-auth-cta">Create Account</a>
+          <a class="btn btn-ghost" href="mailto:hello@pelicankidscode.com">Contact Us</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Pelican Kids Code</p>
+      <div>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </footer>
+
+    <div class="modal" id="auth-modal" aria-hidden="true">
+      <div class="modal-content">
+        <button class="modal-close" aria-label="Close">×</button>
+        <div class="tabs">
+          <button class="tab active" data-mode="login">Login</button>
+          <button class="tab" data-mode="register">Register</button>
+        </div>
+        <form id="auth-form">
+          <div class="form-grid">
+            <input type="text" placeholder="First name" id="first-name" />
+            <input type="text" placeholder="Last name" id="last-name" />
+            <input type="email" placeholder="Email" required />
+            <input type="password" placeholder="Password" required />
+            <input type="password" placeholder="Confirm password" id="confirm-password" />
+          </div>
+          <button class="btn btn-primary full-width" type="submit">Continue</button>
+          <p class="form-message" id="form-message"></p>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,715 @@
+# Product Requirements Document (PRD)
+# Pelican Kids Code
+
+**Version:** 1.0  
+**Status:** Draft  
+**Product Owner:** Alexander Agbaji  
+**Platform:** Web Application  
+**Primary Audience:** Children (6–16 years), Parents, Schools, Coding Clubs
+
+---
+
+# 1. Product Overview
+
+Pelican Kids Code is an interactive online learning platform that introduces children to programming through engaging lessons, coding challenges, projects, and gamification.
+
+The platform aims to make coding enjoyable, beginner-friendly, and accessible while helping children build computational thinking and problem-solving skills.
+
+The application provides a colorful, child-friendly interface with structured learning paths, interactive coding exercises, progress tracking, and motivational rewards.
+
+---
+
+# 2. Vision
+
+To become Africa's leading coding education platform for children by making programming simple, fun, practical, and inspiring.
+
+---
+
+# 3. Mission
+
+Empower the next generation of African innovators through playful, project-based coding education.
+
+---
+
+# 4. Goals
+
+### Business Goals
+
+- Increase coding literacy among children
+- Support schools with structured coding curriculum
+- Build an online coding community
+- Offer scalable coding courses
+
+### User Goals
+
+Children should be able to:
+
+- Learn coding from scratch
+- Complete fun projects
+- Track progress
+- Earn achievements
+- Build confidence through practice
+
+---
+
+# 5. Target Users
+
+## Primary Users
+
+### Kids (6–10)
+
+- Absolute beginners
+- Learn through games
+- Short attention span
+- Need visual learning
+
+### Kids (11–16)
+
+- Interested in technology
+- Can complete structured lessons
+- Build projects
+- Join coding challenges
+
+---
+
+## Secondary Users
+
+### Parents
+
+Need to:
+
+- Register children
+- Monitor progress
+- View achievements
+
+### Schools
+
+Need to:
+
+- Manage classrooms
+- Track student progress
+- Assign learning modules
+
+---
+
+# 6. Problem Statement
+
+Many children struggle to start coding because existing platforms are:
+
+- Too technical
+- Designed for adults
+- Boring
+- Not interactive enough
+- Lack localized learning experience
+
+Pelican Kids Code solves this through child-friendly lessons, gamification, and practical coding activities.
+
+---
+
+# 7. Success Metrics
+
+- User registrations
+- Lesson completion rate
+- Daily active users
+- Weekly active users
+- Projects completed
+- Quiz completion rate
+- Parent satisfaction
+- Student retention
+
+---
+
+# 8. Core Features
+
+## Landing Page
+
+### Hero Section
+
+- Welcome message
+- Call-to-action button
+- Fun illustrations
+- Brief explanation
+
+---
+
+### Navigation
+
+- Home
+- Courses
+- About
+- Contact
+- Login
+- Register
+
+---
+
+### Featured Courses
+
+Display beginner-friendly learning paths.
+
+Example:
+
+- Scratch
+- HTML
+- CSS
+- JavaScript
+- Python
+- AI for Kids
+
+---
+
+### Why Choose Us
+
+Highlight:
+
+- Interactive lessons
+- Kid-friendly interface
+- Fun challenges
+- Certificates
+- Gamification
+
+---
+
+### Testimonials
+
+Display reviews from:
+
+- Parents
+- Teachers
+- Students
+
+---
+
+### Footer
+
+- Social links
+- Contact information
+- Privacy Policy
+- Terms
+
+---
+
+# 9. Authentication
+
+## Registration
+
+Fields
+
+- First Name
+- Last Name
+- Email
+- Password
+- Confirm Password
+
+Optional:
+
+- Parent Email
+- Age
+
+---
+
+## Login
+
+Fields
+
+- Email
+- Password
+
+---
+
+## Forgot Password
+
+Email reset functionality.
+
+---
+
+# 10. Student Dashboard
+
+Displays
+
+- Welcome message
+- Current course
+- Lessons completed
+- Streak
+- XP points
+- Badges earned
+- Continue Learning button
+
+---
+
+# 11. Course Structure
+
+Each course contains:
+
+Module
+
+↓
+
+Lessons
+
+↓
+
+Practice
+
+↓
+
+Quiz
+
+↓
+
+Mini Project
+
+↓
+
+Certificate
+
+---
+
+Example
+
+HTML
+
+Module 1
+
+- What is HTML?
+- HTML Tags
+- Headings
+- Paragraphs
+
+Quiz
+
+Mini Project
+
+Certificate
+
+---
+
+# 12. Lesson Page
+
+Components
+
+- Lesson title
+- Learning objectives
+- Video
+- Reading notes
+- Interactive examples
+- Code playground
+- Practice exercise
+- Next Lesson button
+
+---
+
+# 13. Interactive Coding Playground
+
+Students should be able to:
+
+- Write code
+- Run code
+- View output
+- Reset code
+- See hints
+- Auto-check answers
+
+Supported Languages (MVP)
+
+- HTML
+- CSS
+- JavaScript
+
+Future
+
+- Python
+- Scratch
+- Blockly
+
+---
+
+# 14. Gamification
+
+Reward students with
+
+XP
+
+Badges
+
+Coins
+
+Stars
+
+Daily streak
+
+Leaderboards
+
+Achievements
+
+Examples
+
+🏅 First Lesson
+
+🏅 7-Day Streak
+
+🏅 HTML Hero
+
+🏅 Python Explorer
+
+🏅 JavaScript Ninja
+
+---
+
+# 15. Quizzes
+
+Question Types
+
+- Multiple Choice
+- Drag and Drop
+- Fill in the Blank
+- Coding Question
+- Match Items
+
+Show
+
+Score
+
+Correct answers
+
+Feedback
+
+Retry option
+
+---
+
+# 16. Projects
+
+Students build projects like
+
+- Calculator
+- Personal Website
+- Digital Clock
+- Quiz App
+- Portfolio
+- Weather App
+
+---
+
+# 17. Progress Tracking
+
+Track
+
+- Lessons completed
+- Modules completed
+- Quiz scores
+- Projects completed
+- Certificates earned
+- Time spent learning
+
+---
+
+# 18. Parent Dashboard
+
+Parents can
+
+- View child progress
+- Weekly report
+- Badges earned
+- Time spent
+- Completed projects
+- Upcoming lessons
+
+---
+
+# 19. Teacher Dashboard (Future)
+
+Teachers can
+
+- Create classrooms
+- Add students
+- Assign courses
+- Track performance
+- Download reports
+
+---
+
+# 20. Certificates
+
+Generate certificates automatically after course completion.
+
+Include
+
+- Student Name
+- Course Name
+- Completion Date
+- Instructor
+- QR Verification (future)
+
+---
+
+# 21. Admin Dashboard
+
+Manage
+
+Users
+
+Courses
+
+Lessons
+
+Projects
+
+Badges
+
+Certificates
+
+Reports
+
+Announcements
+
+---
+
+# 22. Search
+
+Users can search by
+
+- Course
+- Lesson
+- Topic
+- Project
+
+---
+
+# 23. Notifications
+
+Examples
+
+Lesson unlocked
+
+Quiz available
+
+New badge earned
+
+Course completed
+
+Daily reminder
+
+---
+
+# 24. Contact Page
+
+Form
+
+- Name
+- Email
+- Subject
+- Message
+
+---
+
+# 25. About Page
+
+Include
+
+Mission
+
+Vision
+
+Team
+
+Partners
+
+Community
+
+---
+
+# 26. FAQ
+
+Examples
+
+How do I register?
+
+Is it free?
+
+Which age is supported?
+
+Do I get certificates?
+
+Can parents monitor progress?
+
+---
+
+# 27. Accessibility
+
+Large buttons
+
+Friendly fonts
+
+Responsive layout
+
+Keyboard navigation
+
+Readable colors
+
+Screen reader support
+
+---
+
+# 28. Non-Functional Requirements
+
+Performance
+
+- Page load under 2 seconds
+
+Availability
+
+- 99.9% uptime
+
+Security
+
+- Encrypted passwords
+- HTTPS
+- Authentication
+- Authorization
+
+Scalability
+
+- Thousands of concurrent users
+
+Responsiveness
+
+Desktop
+
+Tablet
+
+Mobile
+
+---
+
+# 29. Suggested Tech Stack
+
+Frontend
+
+- React
+- TypeScript
+- Tailwind CSS
+
+Backend
+
+- Node.js
+- Express
+
+Database
+
+- PostgreSQL
+
+Authentication
+
+- JWT
+- OAuth (future)
+
+Storage
+
+- Cloudinary
+- Supabase Storage
+
+Deployment
+
+- Vercel
+- Railway
+- Supabase
+
+---
+
+# 30. Future Features
+
+- AI Coding Tutor
+- Voice-assisted learning
+- Live coding classes
+- Multiplayer coding games
+- Coding competitions
+- Parent mobile app
+- Teacher portal
+- Coding marketplace
+- AI-generated coding exercises
+- Personalized learning recommendations
+
+---
+
+# 31. MVP Scope
+
+Included
+
+✅ Landing Page
+
+✅ Authentication
+
+✅ Student Dashboard
+
+✅ HTML Course
+
+✅ Interactive Lessons
+
+✅ Quizzes
+
+✅ Progress Tracking
+
+✅ Certificates
+
+✅ Responsive Design
+
+Not Included
+
+❌ Multiplayer
+
+❌ Teacher Portal
+
+❌ AI Tutor
+
+❌ Live Classes
+
+❌ Mobile App
+
+---
+
+# 32. Risks
+
+- Low student engagement
+- Content creation workload
+- Internet connectivity
+- Device compatibility
+- Scaling challenges
+
+Mitigation
+
+- Gamification
+- Offline lesson support (future)
+- Progressive enhancement
+- Cloud infrastructure
+
+---
+
+# 33. Definition of Done
+
+The MVP is considered complete when users can:
+
+- Register and log in
+- Browse available courses
+- Complete lessons
+- Practice coding
+- Take quizzes
+- Build mini projects
+- Track progress
+- Earn badges
+- Receive certificates
+- Use the platform seamlessly on desktop and mobile
+
+---
+
+# 34. Long-Term Vision
+
+Pelican Kids Code evolves into a comprehensive digital learning ecosystem where children across Africa can:
+
+- Learn programming from beginner to advanced levels
+- Build real-world software projects
+- Participate in coding competitions
+- Collaborate with peers
+- Earn verified certificates
+- Prepare for careers in software engineering, AI, robotics, cybersecurity, and other technology fields
+- Connect with schools, mentors, and coding communities through a safe, engaging, and scalable platform
