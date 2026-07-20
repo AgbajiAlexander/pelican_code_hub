@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -7,15 +8,15 @@ const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { sendMail } = require('./mail');
+const { User, LessonProgress, QuizResult, Course } = require('./models');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
-const DATA_FILE = path.join(__dirname, 'server', 'data.json');
+const MONGODB_URI = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pelican-kids-code';
 
 const courseCatalog = [
   {
@@ -90,28 +91,6 @@ const quizzes = [
   }
 ];
 
-function ensureDataFile() {
-  if (!fs.existsSync(DATA_FILE)) {
-    const initialData = {
-      users: [],
-      progress: [],
-      quizResults: [],
-      courses: []
-    };
-    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-    fs.writeFileSync(DATA_FILE, JSON.stringify(initialData, null, 2));
-  }
-}
-
-function readData() {
-  ensureDataFile();
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-}
-
-function writeData(data) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-}
-
 function createToken(payload, expiresIn) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn });
 }
@@ -184,28 +163,22 @@ app.post('/api/auth/register', authLimiter, [
   }
 
   const { firstName, lastName, email, password } = req.body;
-  const data = readData();
-
-  if (data.users.some((user) => user.email.toLowerCase() === email.toLowerCase())) {
+  const existingUser = await User.findOne({ email: email.toLowerCase() });
+  if (existingUser) {
     return res.status(409).json({ error: 'Email already registered' });
   }
 
   const hash = bcrypt.hashSync(password, 12);
   const verificationToken = crypto.randomBytes(20).toString('hex');
-  const user = {
-    id: `user_${Date.now()}`,
+  const user = await User.create({
     firstName,
     lastName,
     email: email.toLowerCase(),
     passwordHash: hash,
     role: 'student',
     isVerified: process.env.NODE_ENV !== 'production',
-    verificationToken,
-    createdAt: new Date().toISOString()
-  };
-
-  data.users.push(user);
-  writeData(data);
+    verificationToken
+  });
 
   await sendMail({
     to: user.email,
@@ -213,41 +186,39 @@ app.post('/api/auth/register', authLimiter, [
     html: `<p>Hi ${user.firstName},</p><p>Verify your account by visiting <a href="http://localhost:3000/api/auth/verify/${verificationToken}">this link</a>.</p>`
   });
 
-  const accessToken = createToken({ id: user.id, email: user.email, role: user.role }, '15m');
-  const refreshToken = createToken({ id: user.id }, '7d');
+  const accessToken = createToken({ id: user._id.toString(), email: user.email, role: user.role }, '15m');
+  const refreshToken = createToken({ id: user._id.toString() }, '7d');
   setAuthCookies(res, accessToken, refreshToken);
 
   res.status(201).json({
     message: 'Account created successfully',
-    user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role }
+    user: { id: user._id.toString(), firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role }
   });
 });
 
-app.get('/api/auth/verify/:token', (req, res) => {
-  const data = readData();
-  const user = data.users.find((entry) => entry.verificationToken === req.params.token);
+app.get('/api/auth/verify/:token', async (req, res) => {
+  const user = await User.findOne({ verificationToken: req.params.token });
   if (!user) {
     return res.status(400).send('Invalid verification token');
   }
 
   user.isVerified = true;
   user.verificationToken = undefined;
-  writeData(data);
+  await user.save();
   res.send('Email verified successfully. You can now sign in.');
 });
 
 app.post('/api/auth/login', authLimiter, [
   body('email').isEmail(),
   body('password').isLength({ min: 8 })
-], (req, res) => {
+], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
   }
 
   const { email, password } = req.body;
-  const data = readData();
-  const user = data.users.find((entry) => entry.email.toLowerCase() === email.toLowerCase());
+  const user = await User.findOne({ email: email.toLowerCase() });
 
   if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
     return res.status(401).json({ error: 'Invalid email or password' });
@@ -257,13 +228,13 @@ app.post('/api/auth/login', authLimiter, [
     return res.status(403).json({ error: 'Please verify your email first' });
   }
 
-  const accessToken = createToken({ id: user.id, email: user.email, role: user.role }, '15m');
-  const refreshToken = createToken({ id: user.id }, '7d');
+  const accessToken = createToken({ id: user._id.toString(), email: user.email, role: user.role }, '15m');
+  const refreshToken = createToken({ id: user._id.toString() }, '7d');
   setAuthCookies(res, accessToken, refreshToken);
 
   res.json({
     message: 'Signed in successfully',
-    user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role }
+    user: { id: user._id.toString(), firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role }
   });
 });
 
@@ -273,8 +244,7 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 app.post('/api/auth/forgot-password', authLimiter, [body('email').isEmail()], async (req, res) => {
-  const data = readData();
-  const user = data.users.find((entry) => entry.email.toLowerCase() === req.body.email.toLowerCase());
+  const user = await User.findOne({ email: req.body.email.toLowerCase() });
   if (!user) {
     return res.json({ message: 'If an account exists, a reset link has been sent.' });
   }
@@ -282,7 +252,7 @@ app.post('/api/auth/forgot-password', authLimiter, [body('email').isEmail()], as
   const resetToken = crypto.randomBytes(20).toString('hex');
   user.resetToken = resetToken;
   user.resetTokenExpiresAt = Date.now() + 3600000;
-  writeData(data);
+  await user.save();
 
   await sendMail({
     to: user.email,
@@ -293,9 +263,8 @@ app.post('/api/auth/forgot-password', authLimiter, [body('email').isEmail()], as
   res.json({ message: 'If an account exists, a reset link has been sent.' });
 });
 
-app.post('/api/auth/reset-password', [body('token').notEmpty(), body('password').isLength({ min: 8 })], (req, res) => {
-  const data = readData();
-  const user = data.users.find((entry) => entry.resetToken === req.body.token && entry.resetTokenExpiresAt > Date.now());
+app.post('/api/auth/reset-password', [body('token').notEmpty(), body('password').isLength({ min: 8 })], async (req, res) => {
+  const user = await User.findOne({ resetToken: req.body.token, resetTokenExpiresAt: { $gt: Date.now() } });
   if (!user) {
     return res.status(400).json({ error: 'Invalid or expired reset token' });
   }
@@ -303,11 +272,11 @@ app.post('/api/auth/reset-password', [body('token').notEmpty(), body('password')
   user.passwordHash = bcrypt.hashSync(req.body.password, 12);
   user.resetToken = undefined;
   user.resetTokenExpiresAt = undefined;
-  writeData(data);
+  await user.save();
   res.json({ message: 'Password reset successfully' });
 });
 
-app.post('/api/auth/refresh', (req, res) => {
+app.post('/api/auth/refresh', async (req, res) => {
   const refreshToken = req.cookies?.refreshToken;
   if (!refreshToken) {
     return res.status(401).json({ error: 'Refresh token missing' });
@@ -315,13 +284,12 @@ app.post('/api/auth/refresh', (req, res) => {
 
   try {
     const payload = verifyToken(refreshToken);
-    const data = readData();
-    const user = data.users.find((entry) => entry.id === payload.id);
+    const user = await User.findById(payload.id);
     if (!user) {
       return res.status(401).json({ error: 'Unknown user' });
     }
 
-    const accessToken = createToken({ id: user.id, email: user.email, role: user.role }, '15m');
+    const accessToken = createToken({ id: user._id.toString(), email: user.email, role: user.role }, '15m');
     setAuthCookies(res, accessToken, refreshToken);
     res.json({ message: 'Token refreshed' });
   } catch (error) {
@@ -329,17 +297,21 @@ app.post('/api/auth/refresh', (req, res) => {
   }
 });
 
-app.get('/api/auth/me', authenticate, (req, res) => {
-  const data = readData();
-  const user = data.users.find((entry) => entry.id === req.user.id);
+app.get('/api/auth/me', authenticate, async (req, res) => {
+  const user = await User.findById(req.user.id);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
-  res.json({ user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role } });
+  res.json({ user: { id: user._id.toString(), firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role } });
 });
 
-app.get('/api/courses', authenticate, (req, res) => {
-  res.json({ courses: courseCatalog });
+app.get('/api/courses', authenticate, async (req, res) => {
+  const courses = await Course.find().lean();
+  if (!courses.length) {
+    await Course.insertMany(courseCatalog.map((course) => ({ ...course, slug: course.id })));
+    return res.json({ courses: courseCatalog });
+  }
+  res.json({ courses });
 });
 
 app.get('/api/lessons/:lessonId', authenticate, (req, res) => {
@@ -350,17 +322,13 @@ app.get('/api/lessons/:lessonId', authenticate, (req, res) => {
   res.json({ lesson });
 });
 
-app.post('/api/lessons/:lessonId/progress', authenticate, (req, res) => {
-  const data = readData();
-  const entry = data.progress.find((item) => item.userId === req.user.id && item.lessonId === req.params.lessonId);
-  if (entry) {
-    entry.completed = Boolean(req.body.completed);
-    entry.updatedAt = new Date().toISOString();
-  } else {
-    data.progress.push({ userId: req.user.id, lessonId: req.params.lessonId, completed: Boolean(req.body.completed), createdAt: new Date().toISOString() });
-  }
-  writeData(data);
-  res.json({ message: 'Progress updated' });
+app.post('/api/lessons/:lessonId/progress', authenticate, async (req, res) => {
+  const progress = await LessonProgress.findOneAndUpdate(
+    { userId: req.user.id, lessonId: req.params.lessonId },
+    { completed: Boolean(req.body.completed), updatedAt: new Date() },
+    { upsert: true, new: true }
+  );
+  res.json({ message: 'Progress updated', progress });
 });
 
 app.get('/api/quizzes/:quizId', authenticate, (req, res) => {
@@ -371,7 +339,7 @@ app.get('/api/quizzes/:quizId', authenticate, (req, res) => {
   res.json({ quiz });
 });
 
-app.post('/api/quizzes/:quizId/submit', authenticate, (req, res) => {
+app.post('/api/quizzes/:quizId/submit', authenticate, async (req, res) => {
   const quiz = quizzes.find((entry) => entry.id === req.params.quizId);
   if (!quiz) {
     return res.status(404).json({ error: 'Quiz not found' });
@@ -383,23 +351,16 @@ app.post('/api/quizzes/:quizId/submit', authenticate, (req, res) => {
     if (answers[index] === question.answer) score += 1;
   });
 
-  const data = readData();
-  data.quizResults.push({
-    userId: req.user.id,
-    quizId: req.params.quizId,
-    score,
-    total: quiz.questions.length,
-    submittedAt: new Date().toISOString()
-  });
-  writeData(data);
+  const result = await QuizResult.create({ userId: req.user.id, quizId: req.params.quizId, score, total: quiz.questions.length });
 
-  res.json({ message: 'Quiz submitted', score, total: quiz.questions.length, passed: score >= Math.ceil(quiz.questions.length / 2) });
+  res.json({ message: 'Quiz submitted', score, total: quiz.questions.length, passed: score >= Math.ceil(quiz.questions.length / 2), result });
 });
 
-app.get('/api/dashboard', authenticate, (req, res) => {
-  const data = readData();
-  const completedLessons = data.progress.filter((entry) => entry.userId === req.user.id && entry.completed).length;
-  const quizResults = data.quizResults.filter((entry) => entry.userId === req.user.id);
+app.get('/api/dashboard', authenticate, async (req, res) => {
+  const [completedLessons, quizResults] = await Promise.all([
+    LessonProgress.countDocuments({ userId: req.user.id, completed: true }),
+    QuizResult.find({ userId: req.user.id }).lean()
+  ]);
   const bestScore = quizResults.reduce((best, result) => Math.max(best, result.score), 0);
   const xp = completedLessons * 85 + bestScore * 20;
   const streak = Math.min(7, completedLessons);
@@ -416,15 +377,12 @@ app.get('/api/dashboard', authenticate, (req, res) => {
   });
 });
 
-app.post('/api/admin/courses', authenticate, (req, res) => {
+app.post('/api/admin/courses', authenticate, async (req, res) => {
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Admin access required' });
   }
 
-  const data = readData();
-  const course = { ...req.body, createdAt: new Date().toISOString() };
-  data.courses.push(course);
-  writeData(data);
+  const course = await Course.create(req.body);
   res.status(201).json({ course });
 });
 
@@ -442,10 +400,22 @@ app.get('/leaderboard', (req, res) => res.sendFile(path.join(__dirname, 'leaderb
 app.get('/student-journey', (req, res) => res.sendFile(path.join(__dirname, 'student-journey.html')));
 app.get('/reset-password', (req, res) => res.sendFile(path.join(__dirname, 'reset-password.html')));
 
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Pelican Kids Code listening on http://localhost:${PORT}`);
-  });
+async function start() {
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log('MongoDB connected');
+
+    if (require.main === module) {
+      app.listen(PORT, () => {
+        console.log(`Pelican Kids Code listening on http://localhost:${PORT}`);
+      });
+    }
+  } catch (error) {
+    console.error('MongoDB connection failed', error.message);
+    process.exit(1);
+  }
 }
+
+start();
 
 module.exports = app;
