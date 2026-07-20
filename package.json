@@ -5,17 +5,21 @@
   "description": "Secure multi-page learning platform for kids",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node server-upgraded.js",
+    "dev": "node server-upgraded.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.3",
+    "dotenv": "^17.4.2",
     "express": "^4.21.2",
     "express-rate-limit": "^7.0.1",
     "express-validator": "^7.0.1",
     "helmet": "^8.1.0",
-    "jsonwebtoken": "^9.0.1"
+    "jsonwebtoken": "^9.0.1",
+    "mongodb": "^7.5.0",
+    "mongoose": "^9.7.4",
+    "nodemailer": "^9.0.3"
   }
 }

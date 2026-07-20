@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | Pelican Kids Code</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="auth-shell">
+      <form id="admin-form" class="auth-card">
+        <h1>Admin course upload</h1>
+        <p>Create a learning path for the platform.</p>
+        <input id="slug" placeholder="slug" required />
+        <input id="title" placeholder="course title" required />
+        <input id="tagline" placeholder="tagline" required />
+        <input id="difficulty" placeholder="difficulty" required />
+        <input id="quizId" placeholder="quiz id" required />
+        <button class="btn btn-primary full-width" type="submit">Create course</button>
+        <p id="admin-message" class="form-message"></p>
+      </form>
+    </main>
+    <script src="admin.js"></script>
+  </body>
+</html>
